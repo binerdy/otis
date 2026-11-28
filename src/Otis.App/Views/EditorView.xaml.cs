@@ -35,6 +35,13 @@ public sealed partial class EditorView : UserControl
         };
         this.Canvas.StrokeDrawn += (_, e) => this.ViewModel?.AddStroke(e.Value);
         this.Canvas.StrokeRemoved += (_, e) => this.ViewModel?.RemoveStroke(e.Value);
+        this.Canvas.ModeEnded += (_, _) =>
+        {
+            if (this.ViewModel is { } vm)
+            {
+                vm.RequestedMode = CanvasMode.Edit;
+            }
+        };
     }
 
     public EditorViewModel? ViewModel
@@ -190,10 +197,10 @@ public sealed partial class EditorView : UserControl
                 vm.StartWord();
                 break;
             case VirtualKey.I:
-                vm.StartInkBrush();
+                vm.ToggleHighlighter();
                 break;
             case VirtualKey.R:
-                vm.StartEraser();
+                vm.ToggleEraser();
                 break;
             case VirtualKey.Escape:
                 vm.RequestedMode = CanvasMode.Edit;

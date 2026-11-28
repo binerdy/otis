@@ -24,6 +24,7 @@ public sealed partial class PageCanvas : Grid
     private float offsetY;
     private bool userMovedView;
     private Drag? drag;
+    private SKPoint? hover;
 
     public PageCanvas()
     {
@@ -34,6 +35,11 @@ public sealed partial class PageCanvas : Grid
         this.PointerMoved += this.OnPointerMoved;
         this.PointerReleased += this.OnPointerReleased;
         this.PointerWheelChanged += this.OnPointerWheelChanged;
+        this.PointerExited += (_, _) =>
+        {
+            this.hover = null;
+            this.canvas.Invalidate();
+        };
         this.DoubleTapped += this.OnDoubleTapped;
         this.SizeChanged += (_, _) =>
         {
@@ -53,6 +59,8 @@ public sealed partial class PageCanvas : Grid
     public event EventHandler<CanvasEventArgs<BrushStroke>>? StrokeDrawn;
 
     public event EventHandler<CanvasEventArgs<BrushStroke>>? StrokeRemoved;
+
+    public event EventHandler? ModeEnded;
 
     public CanvasMode Mode { get; set; }
 
@@ -183,7 +191,8 @@ public sealed partial class PageCanvas : Grid
 
     private static InputSystemCursorShape CursorFor(Drag? hit) => hit?.Kind switch
     {
-        DragKind.Baseline or DragKind.XLine => InputSystemCursorShape.SizeNorthSouth,
+        DragKind.Side when hit.Original is { } c && OutlineSide.IsVertical(c.Outline, hit.Index) => InputSystemCursorShape.SizeWestEast,
+        DragKind.Baseline or DragKind.XLine or DragKind.Side => InputSystemCursorShape.SizeNorthSouth,
         DragKind.Corner or DragKind.Whole or DragKind.Erasure => InputSystemCursorShape.SizeAll,
         _ => InputSystemCursorShape.Hand,
     };
@@ -218,6 +227,24 @@ public sealed partial class PageCanvas : Grid
             using var path = builder.Detach();
             surface.DrawPath(path, paint);
         }
+    }
+
+    // The ring under the pointer shows which brush is active and how wide it paints.
+    private void DrawBrushTip(SKCanvas surface, float unit)
+    {
+        if (this.hover is not { } p || this.Mode is not (CanvasMode.DrawHighlight or CanvasMode.DrawEraser))
+        {
+            return;
+        }
+
+        using var ring = new SKPaint
+        {
+            Style = SKPaintStyle.Stroke,
+            StrokeWidth = 1.5f * unit,
+            Color = this.Mode == CanvasMode.DrawEraser ? new SKColor(220, 30, 30) : new SKColor(30, 90, 220),
+            IsAntialias = true,
+        };
+        surface.DrawCircle(p, Math.Max(1, this.BrushWidth / 2f), ring);
     }
 
     private void FitCurrent()
@@ -272,6 +299,7 @@ public sealed partial class PageCanvas : Grid
         }
 
         DrawStrokes(surface, this.strokes, this.liveStroke, this.BrushWidth, this.Mode == CanvasMode.DrawEraser);
+        this.DrawBrushTip(surface, unit);
         if (this.drag is { Kind: DragKind.NewBox or DragKind.NewErasure } d)
         {
             using var dashed = new SKPaint
@@ -332,6 +360,14 @@ public sealed partial class PageCanvas : Grid
                 return new Drag(DragKind.XLine, p, c);
             }
 
+            for (var i = 0; i < c.Outline.Count; i++)
+            {
+                if (SegmentDistance(p, ToSk(c.Outline[i]), ToSk(c.Outline[(i + 1) % c.Outline.Count])) < tolerance * 0.8f)
+                {
+                    return new Drag(DragKind.Side, p, c, i);
+                }
+            }
+
             for (var i = 0; i < c.Erasures.Count; i++)
             {
                 var e = c.Erasures[i];
@@ -361,7 +397,7 @@ public sealed partial class PageCanvas : Grid
             return;
         }
 
-        if (this.Mode is CanvasMode.DrawInk or CanvasMode.DrawEraser && this.current is not null)
+        if (this.Mode is CanvasMode.DrawHighlight or CanvasMode.DrawEraser && this.current is not null)
         {
             this.drag = new Drag(DragKind.NewStroke, p, this.current);
             this.liveStroke = [new PixelPoint((int)Math.Round(p.X), (int)Math.Round(p.Y))];
@@ -391,6 +427,12 @@ public sealed partial class PageCanvas : Grid
     private void OnPointerMoved(object sender, PointerRoutedEventArgs e)
     {
         var position = e.GetCurrentPoint(this).Position;
+        this.hover = this.ToPage(position);
+        if (this.Mode is CanvasMode.DrawHighlight or CanvasMode.DrawEraser)
+        {
+            this.canvas.Invalidate();
+        }
+
         if (this.drag is not { } d)
         {
             this.ProtectedCursor = InputSystemCursor.Create(this.Mode == CanvasMode.Edit ? CursorFor(this.HitTest(this.ToPage(position))) : InputSystemCursorShape.Cross);
@@ -429,6 +471,7 @@ public sealed partial class PageCanvas : Grid
                 DragKind.Corner => original with { Outline = original.Outline.Select((q, i) => i == d.Index ? new PixelPoint(q.X + dx, q.Y + dy) : q).ToArray() },
                 DragKind.Baseline => original with { Baseline = original.Baseline + dy },
                 DragKind.XLine => original with { XLine = original.XLine + dy },
+                DragKind.Side => original with { Outline = OutlineSide.Move(original.Outline, d.Index, dx, dy) },
                 DragKind.Erasure => original with { Erasures = original.Erasures.Select((r, i) => i == d.Index ? r.Offset(dx, dy) : r).ToArray() },
                 _ => original.MoveBy(dx, dy),
             };
@@ -466,6 +509,7 @@ public sealed partial class PageCanvas : Grid
                 }
 
                 this.Mode = CanvasMode.Edit;
+                this.ModeEnded?.Invoke(this, EventArgs.Empty);
             }
         }
 

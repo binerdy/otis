@@ -130,7 +130,7 @@
     <value>PREVIEW: WHAT WILL BE CUT OUT</value>
   </data>
   <data name="EditorHelp" xml:space="preserve">
-    <value>Drag the box to move it, also onto a better letter. Drag a corner to reshape it, double-click an edge to add a corner, right-click a corner or erase area to remove it. B draws a new box, E an erase area, I paints ink, R erases with a brush. The green line is the bottom of a, n, e; the blue line their top. Capitals use the lines of the small letters beside them. Mouse wheel zooms, dragging empty space pans, arrow keys nudge (Shift: 10 px).</value>
+    <value>Drag the box to move it, also onto a better letter. Drag a corner to reshape it, drag a side to move that whole side, double-click an edge to add a corner, right-click a corner or erase area to remove it. B draws a new box, E an erase area, I highlights faint lines so Otis picks them up, R erases with a brush. Press the key again or Esc to stop. The green line is the bottom of a, n, e; the blue line their top. Capitals use the lines of the small letters beside them. Mouse wheel zooms, dragging empty space pans, arrow keys nudge (Shift: 10 px).</value>
   </data>
   <data name="BuildTitle" xml:space="preserve">
     <value>BUILD FONT</value>
@@ -262,7 +262,7 @@
     <value>Close gaps</value>
   </data>
   <data name="InkBrush" xml:space="preserve">
-    <value>Ink brush</value>
+    <value>Highlighter</value>
   </data>
   <data name="Eraser" xml:space="preserve">
     <value>Eraser</value>
@@ -271,7 +271,22 @@
     <value>Brush width</value>
   </data>
   <data name="StrokeCountFormat" xml:space="preserve">
-    <value>{0} ink · {1} eraser strokes</value>
+    <value>{0} highlights · {1} eraser strokes</value>
+  </data>
+  <data name="ModeBox" xml:space="preserve">
+    <value>Drawing a new box. Esc cancels.</value>
+  </data>
+  <data name="ModeWord" xml:space="preserve">
+    <value>Drawing a box around a word. Esc cancels.</value>
+  </data>
+  <data name="ModeErasure" xml:space="preserve">
+    <value>Drawing an erase area. Esc cancels.</value>
+  </data>
+  <data name="ModeHighlighter" xml:space="preserve">
+    <value>Highlighter on: paint over faint lines that were not picked up. Click Highlighter again or press Esc to stop.</value>
+  </data>
+  <data name="ModeEraser" xml:space="preserve">
+    <value>Eraser on: paint over ink to remove it. Click Eraser again or press Esc to stop.</value>
   </data>
   <data name="UndoLastStroke" xml:space="preserve">
     <value>Undo last stroke</value>

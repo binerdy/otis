@@ -130,6 +130,28 @@ public sealed partial class EditorViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial ImageSource? AdjustedOutline { get; set; }
 
+    public bool IsHighlighting
+    {
+        get => this.RequestedMode == CanvasMode.DrawHighlight;
+        set => this.SetBrushMode(CanvasMode.DrawHighlight, value);
+    }
+
+    public bool IsErasing
+    {
+        get => this.RequestedMode == CanvasMode.DrawEraser;
+        set => this.SetBrushMode(CanvasMode.DrawEraser, value);
+    }
+
+    public string ModeHint => this.RequestedMode switch
+    {
+        CanvasMode.DrawBox => Strings.Get("ModeBox"),
+        CanvasMode.DrawWord => Strings.Get("ModeWord"),
+        CanvasMode.DrawErasure => Strings.Get("ModeErasure"),
+        CanvasMode.DrawHighlight => Strings.Get("ModeHighlighter"),
+        CanvasMode.DrawEraser => Strings.Get("ModeEraser"),
+        _ => string.Empty,
+    };
+
     public CutoutAdjustments Applied => this.SelectedCutout?.Adjustments ?? CutoutAdjustments.None;
 
     public bool CanAdjust => this.SelectedCutout is not null && !this.IsReadOnly;
@@ -413,11 +435,9 @@ public sealed partial class EditorViewModel : ObservableObject, IDisposable
         this.SchedulePreview();
     }
 
-    [RelayCommand]
-    public void StartInkBrush() => this.RequestedMode = this.CanAdjust ? CanvasMode.DrawInk : CanvasMode.Edit;
+    public void ToggleHighlighter() => this.IsHighlighting = !this.IsHighlighting;
 
-    [RelayCommand]
-    public void StartEraser() => this.RequestedMode = this.CanAdjust ? CanvasMode.DrawEraser : CanvasMode.Edit;
+    public void ToggleEraser() => this.IsErasing = !this.IsErasing;
 
     [RelayCommand]
     public void StartBox() => this.RequestedMode = CanvasMode.DrawBox;
@@ -611,6 +631,29 @@ public sealed partial class EditorViewModel : ObservableObject, IDisposable
     }
 
     partial void OnCurrentPageChanged(SourcePageViewModel? value) => _ = this.ShowPageAsync(value);
+
+    partial void OnRequestedModeChanged(CanvasMode value)
+    {
+        this.OnPropertyChanged(nameof(this.IsHighlighting));
+        this.OnPropertyChanged(nameof(this.IsErasing));
+        this.OnPropertyChanged(nameof(this.ModeHint));
+    }
+
+    // Toggle buttons flip themselves on click, so they are told the real state even when nothing changed.
+    private void SetBrushMode(CanvasMode brush, bool on)
+    {
+        if (on && this.CanAdjust)
+        {
+            this.RequestedMode = brush;
+        }
+        else if (this.RequestedMode == brush)
+        {
+            this.RequestedMode = CanvasMode.Edit;
+        }
+
+        this.OnPropertyChanged(nameof(this.IsHighlighting));
+        this.OnPropertyChanged(nameof(this.IsErasing));
+    }
 
     private async Task ShowPageAsync(SourcePageViewModel? page)
     {

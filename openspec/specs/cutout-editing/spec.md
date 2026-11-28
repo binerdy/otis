@@ -30,6 +30,9 @@ On the page canvas the user SHALL be able to:
   another letter or page region;
 - drag a corner to reshape it, double-click an edge to add a corner, right-click a corner to remove
   it (at least three remain);
+- drag a side to move it as a whole: the grabbed edge and its neighbours running the same way
+  (mostly up and down, or mostly across) move together, left and right with a ↔ pointer or up and
+  down with a ↕ pointer, so a bent seam from "Type a word" keeps its shape;
 - draw a new box (key B), which keeps the current baseline and x-line if they cross the new box;
 - draw erasures (key E), move them, and remove them with a right-click;
 - drag the baseline (green) and x-line (blue), or type their rows;
@@ -37,6 +40,12 @@ On the page canvas the user SHALL be able to:
 
 Cutouts of other characters on the same page SHALL be shown as dashed outlines with their
 character; clicking one selects it.
+
+A banner on the canvas SHALL name the active drawing mode and how to leave it.
+
+#### Scenario: Move the right side of a word letter
+- **WHEN** the user drags the right seam of a letter split from a word 5 pixels to the left
+- **THEN** every point of that seam moves 5 pixels left and the left seam stays where it was
 
 #### Scenario: Choose a better a
 - **WHEN** the user drags the `a` outline from one word onto a cleaner `a` two lines lower
@@ -72,9 +81,16 @@ The right pane SHALL offer three adjustments for the selected letter, each with 
 returns it to the last applied state:
 - **Trace from grey scan** (on/off, see outline-tracing);
 - **Smoothing** (Off, Light, Medium, Strong);
-- **Repair**: "Close gaps" (0–6), an ink brush (key I) and an eraser brush (key R) with an
+- **Repair**: "Close gaps" (0–6), a highlighter (key I) and an eraser brush (key R) with an
   adjustable width, "Undo last stroke" for the most recent stroke of either brush, and right-click on
-  a stroke to remove it.
+  a stroke to remove it. The highlighter does not paint ink: inside a highlight, anything clearly
+  darker or redder than the surrounding paper counts as ink, so faint hairlines keep their own shape;
+  highlights on blank paper add nothing. Highlights saved by earlier versions keep their place and
+  take on this meaning.
+
+The highlighter and the eraser are toggle buttons that show when they are on; clicking the button
+again, pressing its key again or Esc turns them off. While a brush is on, a ring of its width and
+colour follows the pointer.
 
 Adjustments stay pending until **Apply**, which puts them into the letter like any other change
 (then saved with Save). **Discard** drops all pending adjustments. Moving or reshaping the box keeps
@@ -85,6 +101,14 @@ visible before applying.
 #### Scenario: Undo one adjustment
 - **WHEN** the user turns on grey tracing, sets Strong smoothing and paints two strokes, then clicks Undo under Smoothing
 - **THEN** smoothing returns to its applied level while grey tracing and the strokes stay pending
+
+#### Scenario: Faint hairline
+- **WHEN** a hairline joining two strokes is too light to count as ink and the user highlights it
+- **THEN** the preview shows the two strokes joined by a line about as thin as the hairline
+
+#### Scenario: Turn the eraser off
+- **WHEN** the eraser is on and the user clicks Eraser again
+- **THEN** the button is no longer pressed, the banner disappears and dragging moves the box again
 
 #### Scenario: Apply
 - **WHEN** the user is happy with the Adjusted preview and clicks Apply

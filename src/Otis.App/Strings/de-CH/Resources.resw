@@ -130,7 +130,7 @@
     <value>VORSCHAU: SO WIRD AUSGESCHNITTEN</value>
   </data>
   <data name="EditorHelp" xml:space="preserve">
-    <value>Kasten ziehen verschiebt ihn, auch auf einen besseren Buchstaben. Ecke ziehen ändert die Form, Doppelklick auf eine Kante fügt eine Ecke hinzu, Rechtsklick auf Ecke oder Radierbereich entfernt sie. B zieht einen neuen Kasten, E einen Radierbereich, I malt Tinte, R radiert mit dem Pinsel. Die grüne Linie ist die Unterkante von a, n, e, die blaue ihre Oberkante. Grossbuchstaben nehmen die Linien der Kleinbuchstaben daneben. Mausrad zoomt, leere Fläche ziehen verschiebt, Pfeiltasten schieben (Shift: 10 px).</value>
+    <value>Kasten ziehen verschiebt ihn, auch auf einen besseren Buchstaben. Ecke ziehen ändert die Form, eine Seite ziehen verschiebt die ganze Seite, Doppelklick auf eine Kante fügt eine Ecke hinzu, Rechtsklick auf Ecke oder Radierbereich entfernt sie. B zieht einen neuen Kasten, E einen Radierbereich, I markiert feine Linien, damit Otis sie erkennt, R radiert mit dem Pinsel. Taste nochmals oder Esc beendet. Die grüne Linie ist die Unterkante von a, n, e, die blaue ihre Oberkante. Grossbuchstaben nehmen die Linien der Kleinbuchstaben daneben. Mausrad zoomt, leere Fläche ziehen verschiebt, Pfeiltasten schieben (Shift: 10 px).</value>
   </data>
   <data name="BuildTitle" xml:space="preserve">
     <value>SCHRIFT BAUEN</value>
@@ -262,7 +262,7 @@
     <value>Lücken schliessen</value>
   </data>
   <data name="InkBrush" xml:space="preserve">
-    <value>Tinte</value>
+    <value>Leuchtstift</value>
   </data>
   <data name="Eraser" xml:space="preserve">
     <value>Radierer</value>
@@ -271,7 +271,22 @@
     <value>Pinselbreite</value>
   </data>
   <data name="StrokeCountFormat" xml:space="preserve">
-    <value>{0} Tinten- · {1} Radierstriche</value>
+    <value>{0} Markierungen · {1} Radierstriche</value>
+  </data>
+  <data name="ModeBox" xml:space="preserve">
+    <value>Neuen Kasten ziehen. Esc bricht ab.</value>
+  </data>
+  <data name="ModeWord" xml:space="preserve">
+    <value>Kasten um ein Wort ziehen. Esc bricht ab.</value>
+  </data>
+  <data name="ModeErasure" xml:space="preserve">
+    <value>Radierbereich ziehen. Esc bricht ab.</value>
+  </data>
+  <data name="ModeHighlighter" xml:space="preserve">
+    <value>Leuchtstift an: über feine Linien malen, die nicht erkannt wurden. Nochmals auf Leuchtstift klicken oder Esc beendet.</value>
+  </data>
+  <data name="ModeEraser" xml:space="preserve">
+    <value>Radierer an: über Tinte malen, um sie zu entfernen. Nochmals auf Radierer klicken oder Esc beendet.</value>
   </data>
   <data name="UndoLastStroke" xml:space="preserve">
     <value>Letzten Strich zurück</value>
