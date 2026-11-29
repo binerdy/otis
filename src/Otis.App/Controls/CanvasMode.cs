@@ -7,6 +7,6 @@ public enum CanvasMode
     DrawBox,
     DrawWord,
     DrawErasure,
-    DrawInk,
+    DrawHighlight,
     DrawEraser,
 }

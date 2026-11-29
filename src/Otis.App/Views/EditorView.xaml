@@ -110,6 +110,10 @@
       </StackPanel>
       </ScrollViewer>
       <controls:PageCanvas Grid.Row="1" x:Name="Canvas" IsTabStop="True" KeyDown="OnCanvasKeyDown" />
+      <Border Grid.Row="1" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="10" Padding="12,6" CornerRadius="5" Background="{ThemeResource AccentBrush}"
+              IsHitTestVisible="False" Visibility="{x:Bind local:EditorView.Shown(ViewModel.ModeHint), Mode=OneWay}">
+        <TextBlock Text="{x:Bind ViewModel.ModeHint, Mode=OneWay}" Foreground="White" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" MaxWidth="640" />
+      </Border>
       <Border Grid.Row="1" VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="10" Padding="10,5" CornerRadius="5" Background="#B0000000"
               Visibility="{x:Bind local:EditorView.Shown(ViewModel.Status), Mode=OneWay}">
         <TextBlock Text="{x:Bind ViewModel.Status, Mode=OneWay}" Foreground="White" FontSize="12" TextWrapping="Wrap" MaxWidth="640" />
@@ -200,8 +204,8 @@
               <Slider Header="{x:Bind services:Strings.Get('CloseGaps')}" Minimum="0" Maximum="6" StepFrequency="1" TickFrequency="1" TickPlacement="BottomRight"
                       Value="{x:Bind ViewModel.PendingCloseGaps, Mode=TwoWay}" />
               <StackPanel Orientation="Horizontal" Spacing="6">
-                <Button Content="{x:Bind services:Strings.Get('InkBrush')}" Command="{x:Bind ViewModel.StartInkBrushCommand, Mode=OneWay}" ToolTipService.ToolTip="I" />
-                <Button Content="{x:Bind services:Strings.Get('Eraser')}" Command="{x:Bind ViewModel.StartEraserCommand, Mode=OneWay}" ToolTipService.ToolTip="R" />
+                <ToggleButton Content="{x:Bind services:Strings.Get('InkBrush')}" IsChecked="{x:Bind ViewModel.IsHighlighting, Mode=TwoWay}" ToolTipService.ToolTip="I" />
+                <ToggleButton Content="{x:Bind services:Strings.Get('Eraser')}" IsChecked="{x:Bind ViewModel.IsErasing, Mode=TwoWay}" ToolTipService.ToolTip="R" />
               </StackPanel>
               <Slider Header="{x:Bind services:Strings.Get('BrushWidth')}" Minimum="2" Maximum="40" StepFrequency="1" Value="{x:Bind ViewModel.BrushWidth, Mode=TwoWay}" />
               <Grid ColumnSpacing="8">

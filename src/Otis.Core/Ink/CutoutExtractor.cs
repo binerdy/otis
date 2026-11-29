@@ -32,16 +32,17 @@ public static class CutoutExtractor
 
         mask = mask.AndNot(erased);
 
+        mask = ConnectedParts.KeepLarge(mask, cutout.MinimumPartShare ?? DefaultMinimumPartShare);
+
         var polygon = PolygonMask.Fill(cutout.Outline, area.Left, area.Top, area.Width, area.Height);
-        var strokes = cutout.InkStrokes is { Count: > 0 } painted
-            ? StrokePainter.Paint(painted, area.Left, area.Top, area.Width, area.Height).And(polygon)
+        var strokes = cutout.InkStrokes is { Count: > 0 } highlights
+            ? FaintInk.Within(page, area, StrokePainter.Paint(highlights, area.Left, area.Top, area.Width, area.Height).And(polygon).AndNot(erased))
             : null;
         if (strokes is not null)
         {
             mask = mask.Or(strokes);
         }
 
-        mask = ConnectedParts.KeepLarge(mask, cutout.MinimumPartShare ?? DefaultMinimumPartShare);
         return new CutoutInk(mask, area.Left, area.Top) { Strokes = strokes, Erased = erased };
     }
 

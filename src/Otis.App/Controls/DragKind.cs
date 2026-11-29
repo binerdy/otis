@@ -5,6 +5,7 @@ internal enum DragKind
 {
     Pan,
     Corner,
+    Side,
     Baseline,
     XLine,
     Erasure,

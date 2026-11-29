@@ -23,17 +23,32 @@ public sealed class AdjustmentTests
     }
 
     [Fact]
-    public void InkStrokeRepairsABreak()
+    public void HighlightPicksUpAFaintHairline()
+    {
+        using var page = new TestPage();
+        page.Rect(100, 200, 150, 206).Rect(180, 200, 230, 206).Rect(148, 202, 182, 204, new SKColor(215, 213, 208));
+        var cutout = Cutout.Rectangle("page.png", 1, new PixelRect(90, 150, 240, 250), 240, 200);
+        var highlight = new InkStroke(16, [new(148, 203), new(182, 203)]);
+
+        var plain = CutoutExtractor.Extract(page.ToImage(), cutout);
+        var highlighted = CutoutExtractor.Extract(page.ToImage(), cutout.WithAdjustments(CutoutAdjustments.None with { InkStrokes = [highlight] }));
+
+        Assert.Equal(2, Parts(plain));
+        Assert.Equal(1, Parts(highlighted));
+        Assert.InRange(highlighted.Mask.Count - plain.Mask.Count, 40, 160);
+    }
+
+    [Fact]
+    public void HighlightOnBlankPaperAddsNothing()
     {
         using var page = new TestPage();
         page.Rect(100, 200, 150, 206).Rect(180, 200, 230, 206);
         var cutout = Cutout.Rectangle("page.png", 1, new PixelRect(90, 150, 240, 250), 240, 200);
-        var stroke = new InkStroke(6, [new(148, 203), new(182, 203)]);
+        var highlight = new InkStroke(16, [new(148, 203), new(182, 203)]);
 
-        var repaired = CutoutExtractor.Extract(page.ToImage(), cutout.WithAdjustments(CutoutAdjustments.None with { InkStrokes = [stroke] }));
+        var highlighted = CutoutExtractor.Extract(page.ToImage(), cutout.WithAdjustments(CutoutAdjustments.None with { InkStrokes = [highlight] }));
 
-        Assert.Equal(1, Parts(repaired));
-        Assert.NotNull(repaired.Strokes);
+        Assert.Equal(2, Parts(highlighted));
     }
 
     [Fact]
